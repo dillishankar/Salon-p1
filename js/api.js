@@ -1,57 +1,69 @@
-/**
- * CENTRALIZED API ENGINE
- * Connects frontend directly to Google Apps Script Backend
- */
-
-// Replace this URL with your deployed Google Apps Script Web App URL
-const API_BASE_URL = "https://script.google.com/macros/s/AKfycbwHwDZDitqDw4gdXS7pJGXjvVrjuuBSaGUQGOzvrhHJpfO_vyrR0PMk4ArGAUX--CIb/exec";
+// Replace with your actual Apps Script Deployment Web App URL
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx-vz-zJS9XCT2uboyJ4csjqbQPqUlZ7SgKZzpKeO_YKuoO7-BQodIWAJnIzFIl9rEi/exec";
 
 const API = {
-    async request(data) {
-        try {
-            const response = await fetch(API_BASE_URL, {
-                method: "POST",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify(data)
-            });
-            return await response.json();
-        } catch (error) {
-            console.error("API Request Error:", error);
-            return { success: false, message: "Network connection error. Please try again." };
-        }
-    },
-
-    // Customer endpoints
-    async getAvailableSlots(date) {
-        return this.request({ action: "getAvailableSlots", date });
-    },
-
-    async createBooking(bookingData) {
-        return this.request({ action: "createBooking", ...bookingData });
-    },
-
-    // Admin endpoints
-    async loginAdmin(username, password) {
-        return this.request({ action: "loginAdmin", username, password });
-    },
-
-    async getDashboard() {
-        return this.request({ action: "getDashboard" });
-    },
-
-    async getTodayBookings() {
-        return this.request({ action: "getTodayBookings" });
-    },
-
-    async getAllBookings() {
-        return this.request({ action: "getAllBookings" });
-    },
-
-    async updateBookingStatus(bookingId, status) {
-        return this.request({ action: "updateBookingStatus", bookingId, status });
-    },
-
-    async getCalendarBookings(month, year) {
-        return this.request({ action: "getCalendarBookings", month, year });
+  // 1. Get Available Slots
+  async getAvailableSlots(date) {
+    try {
+      const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=availability&date=${encodeURIComponent(date)}`);
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: "Network connection error." };
     }
+  },
+
+  // 2. Create Booking
+  async createBooking(bookingData) {
+    try {
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(bookingData)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: "Network connection error." };
+    }
+  },
+
+  // 3. Admin Login
+  async loginAdmin(username, password) {
+    try {
+      const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=admin_login&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`);
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: "Login failed." };
+    }
+  },
+
+  // 4. Admin Dashboard Data
+  async getDashboard() {
+    try {
+      const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=admin_dashboard`);
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: "Dashboard error." };
+    }
+  },
+
+  async getTodayBookings() {
+    return this.getDashboard();
+  },
+
+  async getAllBookings() {
+    return this.getDashboard();
+  },
+
+  // 5. Update Status in Admin
+  async updateBookingStatus(bookingId, status) {
+    try {
+      const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=update_status&bookingId=${encodeURIComponent(bookingId)}&status=${encodeURIComponent(status)}`);
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: "Update failed." };
+    }
+  },
+
+  async getCalendarBookings() {
+    return { success: true, counts: {} };
+  }
 };
