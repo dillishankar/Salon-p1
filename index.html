@@ -635,6 +635,56 @@
         padding-top: 30px;
       }
     }
+
+    /* Announcement Bar Container */
+    .announcement-bar {
+      background-color: #ff6600;
+      /* Vibrant Orange Palette */
+      color: #000000;
+      /* Rich Black Text */
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      /* Excess moving text-a hide pannum */
+      position: relative;
+      width: 100%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Moving Track for Infinite Loop */
+    .announcement-track {
+      display: flex;
+      width: max-content;
+      white-space: nowrap;
+      animation: marqueeScroll 15s linear infinite;
+    }
+
+    .announcement-track span {
+      display: inline-block;
+      padding-right: 20px;
+    }
+
+    /* Continuous Leftward Running Animation */
+    @keyframes marqueeScroll {
+      0% {
+        transform: translateX(0%);
+      }
+
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* Optional: Mouse hover panna text pause aaga */
+    .announcement-bar:hover .announcement-track {
+      animation-play-state: paused;
+    }
   </style>
 </head>
 
@@ -651,6 +701,16 @@
       <span>EXCLUSIVES & SPA • MODERN STYLING • APPOINTMENTS • LUXURY SALON •</span>
     </div>
   </div>
+
+  <!-- 1. ANNOUNCEMENT BAR -->
+  <aside class="announcement-bar" role="banner">
+    <div class="announcement-track">
+      <span>FLAT 20% OFF ON YOUR FIRST SALON BOOKING — USE CODE: FIRST20
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+      <span>FLAT 20% OFF ON YOUR FIRST SALON BOOKING — USE CODE: FIRST20
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+    </div>
+  </aside>
 
   <main class="page">
     <div class="container">
@@ -841,7 +901,7 @@
 
     function selectService(id) {
       booking.service = services.find(s => s.id === id);
-      $("serviceError").classList.remove("show");
+      $("serviceError")?.classList.remove("show");
       renderServices();
 
       $("stepDate").classList.add("active-step");
@@ -874,7 +934,7 @@
 
     function selectDate(val) {
       booking.date = val;
-      $("dateError").classList.remove("show");
+      $("dateError")?.classList.remove("show");
       renderDates();
 
       $("stepTime").classList.add("active-step");
@@ -890,7 +950,7 @@
 
     function selectTime(t) {
       booking.time = t;
-      $("timeError").classList.remove("show");
+      $("timeError")?.classList.remove("show");
       renderTimes();
 
       $("stepDetails").classList.add("active-step");
@@ -907,19 +967,44 @@
     }
 
     $("reviewBtn").addEventListener("click", () => {
-      const name = $("customerName").value.trim();
-      const phone = $("customerPhone").value.replace(/\D/g, "");
-
-      if (name.length < 2 || phone.length !== 10) {
-        $("detailsError").classList.add("show");
+      // 1. Validation for Service, Date, Time selection
+      if (!booking.service) {
+        alert("Please select a service!");
+        return;
+      }
+      if (!booking.date) {
+        alert("Please select a date!");
+        return;
+      }
+      if (!booking.time) {
+        alert("Please select a time slot!");
         return;
       }
 
-      $("detailsError").classList.remove("show");
+      // 2. Extract and Clean Inputs
+      const nameInput = $("customerName");
+      const phoneInput = $("customerPhone");
+
+      const name = nameInput ? nameInput.value.trim() : "";
+      let phone = phoneInput ? phoneInput.value.trim().replace(/\D/g, "") : "";
+
+      // Handle +91 or 91 country code prefix
+      if (phone.length === 12 && phone.startsWith("91")) {
+        phone = phone.slice(2);
+      }
+
+      // 10-digit Phone Validation Check
+      if (!name || phone.length !== 10) {
+        alert("Enter a valid name and 10-digit phone number.");
+        return;
+      }
+
+      $("detailsError")?.classList.remove("show");
       booking.name = name;
       booking.phone = phone;
-      booking.note = $("customerNote").value.trim();
+      booking.note = $("customerNote") ? $("customerNote").value.trim() : "";
 
+      // 3. Render Review Screen
       $("reviewSummary").innerHTML = `
             <div class="summary-row"><span>Service</span><span class="summary-value">${booking.service.name} (₹${booking.service.price})</span></div>
             <div class="summary-row"><span>Date</span><span class="summary-value">${booking.date}</span></div>
@@ -938,15 +1023,50 @@
     });
 
     $("confirmBtn").addEventListener("click", () => {
-      $("bookingIdBadge").textContent = "Booking ID: BK-" + Math.floor(1000 + Math.random() * 9000);
-      $("state2").classList.remove("active");
-      $("state3").classList.add("active");
+      // ⚠️ REPLACE THIS URL WITH YOUR ACTUAL GOOGLE APPS SCRIPT WEB APP URL
+      const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyzKNGdETmbDYzWExRWojE2zTE4oA9zKXkWAvF7WsvZIdrpOa_2UHZzfRP0WNnXPkcy/exec";
+
+      const confirmBtn = $("confirmBtn");
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "Processing...";
+
+      const payload = {
+        customerName: booking.name,
+        phone: booking.phone,
+        service: booking.service.name,
+        date: booking.date,
+        time: booking.time,
+        notes: booking.note || ""
+      };
+
+      // CORS Preflight Bypass using text/plain Header
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+      })
+        .then(() => {
+          $("bookingIdBadge").textContent = "Booking ID: BK-" + Math.floor(1000 + Math.random() * 9000);
+          $("state2").classList.remove("active");
+          $("state3").classList.add("active");
+        })
+        .catch(err => {
+          alert("Error saving booking: " + err);
+        })
+        .finally(() => {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = "Confirm Booking";
+        });
     });
 
     $("doneBtn").addEventListener("click", () => {
       window.location.reload();
     });
 
+    // Initialize UI Component Lists
     renderServices();
     renderDates();
     renderTimes();
