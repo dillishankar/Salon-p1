@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <title>Salon Booking | QR Appointment</title>
+
+  <!-- Google Font: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <style>
+    :root {
+      --orange: #f47a20;
+      --orange-dark: #d95f0d;
+      --orange-light: #fff1e7;
+      --black: #111111;
+      --black-soft: #1b1b1b;
+      --white: #ffffff;
+      --background: #f8f7f5;
+      --text: #181716;
+      --muted: #77716b;
+      --border: #e8e4df;
+      --success: #238653;
+      --danger: #c63727;
+      --shadow-sm: 0 8px 24px rgba(17, 17, 17, 0.06);
+      --shadow-lg: 0 20px 55px rgba(17, 17, 17, 0.10);
+      --radius: 22px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Outfit", sans-serif;
+      background: var(--background);
+      color: var(--text);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* SUBTLE WATERMARK TICKER BACKGROUND */
+    .bg-ticker-wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.05;
+    }
+
+    .ticker-line {
+      position: absolute;
+      width: 300vw;
+      font-size: 85px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 6px;
+      white-space: nowrap;
+      display: flex;
+      gap: 40px;
+    }
+
+    .ticker-1 {
+      top: 15%;
+      left: -20vw;
+      transform: rotate(-4deg);
+      color: var(--orange);
+      animation: moveTickerLeft 45s linear infinite;
+    }
+
+    .ticker-2 {
+      top: 60%;
+      left: -20vw;
+      transform: rotate(-4deg);
+      color: var(--black);
+      animation: moveTickerRight 50s linear infinite;
+    }
+
+    @keyframes moveTickerLeft {
+      0% {
+        transform: rotate(-4deg) translateX(0);
+      }
+
+      100% {
+        transform: rotate(-4deg) translateX(-33.33%);
+      }
+    }
+
+    @keyframes moveTickerRight {
+      0% {
+        transform: rotate(-4deg) translateX(-33.33%);
+      }
+
+      100% {
+        transform: rotate(-4deg) translateX(0);
+      }
+    }
+
+    /* Page Layout */
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding: 18px 14px 40px;
+    }
+
+    .container {
+      width: min(100%, 850px);
+      margin: 0 auto;
+    }
+
+    /* Header Bar */
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 70px;
+      padding: 8px 4px;
+    }
+
+    .admin-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--black);
+      font-size: 16px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .admin-btn:hover {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .brand img {
+      max-width: 150px;
+      max-height: 55px;
+      object-fit: contain;
+    }
+
+    .brand-placeholder {
+      display: none;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 20px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-video-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(17, 17, 17, 0.7) 0%, rgba(17, 17, 17, 0.88) 100%);
+      z-index: 2;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      padding: 30px 24px;
+      color: var(--white);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffd6bc;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 18px;
+      height: 2px;
+      background: var(--orange);
+      border-radius: 50px;
+    }
+
+    .hero h1 {
+      font-size: clamp(24px, 5vw, 36px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      max-width: 480px;
+      margin-top: 8px;
+      color: #d1ccc6;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Progress Steps */
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .progress-line {
+      height: 5px;
+      background: #e6e1dc;
+      border-radius: 99px;
+      transition: 0.3s ease;
+    }
+
+    .progress-line.active {
+      background: var(--orange);
+    }
+
+    .progress-line.done {
+      background: var(--black);
+    }
+
+    /* Step Card Section */
+    .section {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .flow-step {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .flow-step.active-step {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .section-heading h2 {
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-heading p {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .step-number {
+      display: grid;
+      place-items: center;
+      min-width: 34px;
+      height: 34px;
+      background: var(--orange-light);
+      color: var(--orange-dark);
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Service Cards */
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .service-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 160px;
+      padding: 16px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .service-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .service-card.selected {
+      border-color: var(--orange);
+      background: linear-gradient(to bottom, #fff, #fffaf7);
+      box-shadow: 0 0 0 2px rgba(244, 122, 32, 0.15);
+    }
+
+    .service-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: #f4f1ed;
+      color: var(--black);
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .service-card.selected .service-icon {
+      background: var(--orange-light);
+      color: var(--orange);
+    }
+
+    .service-card h3 {
+      font-size: 14px;
+    }
+
+    .service-description {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .service-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+    }
+
+    .service-price {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .service-duration {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .select-label {
+      border-radius: 99px;
+      padding: 6px 10px;
+      background: #f1efeb;
+      color: #514c47;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .service-card.selected .select-label {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    /* Dates & Times */
+    .date-list {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+
+    .date-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .date-card {
+      flex: 0 0 80px;
+      min-height: 84px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .date-card.selected {
+      background: var(--black);
+      color: #fff;
+      border-color: var(--black);
+    }
+
+    .date-number {
+      margin-top: 10px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .date-month {
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .date-day {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .date-card.selected .date-day {
+      color: #d8d3ce;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+    }
+
+    .time-btn {
+      height: 46px;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .time-btn.selected {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: var(--white);
+    }
+
+    /* Form Details */
+    .form-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      color: #4e4944;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(244, 122, 32, 0.12);
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: 16px;
+      background: var(--orange);
+      color: white;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: 0.2s ease;
+      box-shadow: 0 10px 25px rgba(244, 122, 32, 0.22);
+    }
+
+    .primary-btn:hover {
+      background: var(--orange-dark);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: white;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .state {
+      display: none;
+    }
+
+    .state.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .summary-card {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .summary-header {
+      padding: 16px;
+      background: var(--black);
+      color: white;
+    }
+
+    .summary-body {
+      padding: 10px 16px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px dashed #e8e4df;
+      font-size: 12px;
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-value {
+      font-weight: 700;
+    }
+
+    .error-message {
+      display: none;
+      color: var(--danger);
+      font-size: 11px;
+      margin-top: 8px;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    @media (min-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .full-width {
+        grid-column: span 2;
+      }
+
+      .service-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .service-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .page {
+        padding-top: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SUBTLE LUXURY WATERMARK TICKER BACKGROUND -->
+  <div class="bg-ticker-wrapper">
+    <div class="ticker-line ticker-1">
+      <span>LUXURY SALON • PREMIUM CUTS • STYLING • BEARD TRIMMING • HAIR SPA •</span>
+      <span>LUXURY SALON • PREMIUM CUTS • STYLING • BEARD TRIMMING • HAIR SPA •</span>
+    </div>
+    <div class="ticker-line ticker-2">
+      <span>EXCLUSIVES & SPA • MODERN STYLING • APPOINTMENTS • LUXURY SALON •</span>
+      <span>EXCLUSIVES & SPA • MODERN STYLING • APPOINTMENTS • LUXURY SALON •</span>
+    </div>
+  </div>
+
+  <main class="page">
+    <div class="container">
+
+      <!-- HEADER -->
+      <header class="header-bar">
+        <button class="admin-btn" id="adminBtn" title="Admin Login" onclick="window.location.href='admin.html'">
+          <i class="fa-solid fa-user-shield"></i>
+        </button>
+
+        <div class="brand">
+          <img src="assets/salon-logo.png" alt="Salon Logo" id="salonLogo"
+            onerror="this.style.display='none'; document.getElementById('brandPlaceholder').style.display='block';">
+          <div id="brandPlaceholder" class="brand-placeholder">LUXURY SALON</div>
+        </div>
+
+        <div style="width: 44px;"></div>
+      </header>
+
+      <!-- HERO SECTION -->
+      <section class="hero">
+        <video class="hero-video-bg" autoplay loop muted playsinline
+          poster="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80">
+          <source
+            src="https://assets.mixkit.co/videos/preview/mixkit-hairstylist-washing-a-clients-hair-in-a-salon-43308-large.mp4"
+            type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="eyebrow">QR Appointment Booking</div>
+          <h1>Book your appointment in under a minute.</h1>
+          <p>Choose your preferred options step-by-step to secure your premium booking slot.</p>
+        </div>
+      </section>
+
+      <!-- PROGRESS BAR -->
+      <div class="progress">
+        <div class="progress-line active" data-step="1"></div>
+        <div class="progress-line" data-step="2"></div>
+        <div class="progress-line" data-step="3"></div>
+        <div class="progress-line" data-step="4"></div>
+      </div>
+
+      <!-- MAIN FLOW -->
+      <div id="state1" class="state active">
+
+        <!-- STEP 1: SERVICE -->
+        <section id="stepService" class="section flow-step active-step">
+          <div class="section-heading">
+            <div>
+              <h2>Choose your service</h2>
+              <p>Select one service to continue.</p>
+            </div>
+            <div class="step-number">01</div>
+          </div>
+          <div id="serviceGrid" class="service-grid"></div>
+          <p id="serviceError" class="error-message">Please select a service.</p>
+        </section>
+
+        <!-- STEP 2: DATE -->
+        <section id="stepDate" class="section flow-step">
+          <div class="section-heading">
+            <div>
+              <h2>Choose Date</h2>
+              <p>Select your preferred day.</p>
+            </div>
+            <div class="step-number">02</div>
+          </div>
+          <div id="dateList" class="date-list"></div>
+          <p id="dateError" class="error-message">Please choose a date.</p>
+        </section>
+
+        <!-- STEP 3: TIME -->
+        <section id="stepTime" class="section flow-step">
+          <div class="section-heading">
+            <div>
+              <h2>Choose Time</h2>
+              <p>Pick an available slot.</p>
+            </div>
+            <div class="step-number">03</div>
+          </div>
+          <div id="timeGrid" class="time-grid"></div>
+          <p id="timeError" class="error-message">Please select a time slot.</p>
+        </section>
+
+        <!-- STEP 4: DETAILS -->
+        <section id="stepDetails" class="section flow-step">
+          <div class="section-heading">
+            <div>
+              <h2>Your Details</h2>
+              <p>Fill in your contact details.</p>
+            </div>
+            <div class="step-number">04</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label for="customerName">Full Name</label>
+              <input id="customerName" class="form-control" type="text" placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+              <label for="customerPhone">Phone Number</label>
+              <input id="customerPhone" class="form-control" type="tel" maxlength="10"
+                placeholder="10-digit mobile number">
+            </div>
+            <div class="form-group">
+              <label for="customerNote">Note (Optional)</label>
+              <input id="customerNote" class="form-control" type="text" placeholder="Special requirements?">
+            </div>
+          </div>
+          <p id="detailsError" class="error-message">Enter a valid name and 10-digit phone number.</p>
+
+          <div style="margin-top:20px;">
+            <button id="reviewBtn" class="primary-btn" type="button">REVIEW APPOINTMENT</button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- STATE 2: REVIEW -->
+      <div id="state2" class="state">
+        <section class="section">
+          <div class="section-heading">
+            <div>
+              <h2>Appointment Summary</h2>
+              <p>Review details before confirming.</p>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-header">
+              <h3>Appointment Confirmation</h3>
+            </div>
+            <div id="reviewSummary" class="summary-body"></div>
+          </div>
+          <div style="margin-top:15px;">
+            <button id="confirmBtn" class="primary-btn" type="button">CONFIRM APPOINTMENT</button>
+            <button id="editBtn" class="secondary-btn" type="button">EDIT BOOKING</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- STATE 3: SUCCESS -->
+      <div id="state3" class="state">
+        <section class="section" style="text-align: center; padding: 40px 20px;">
+          <i class="fa-solid fa-circle-check" style="font-size: 50px; color: var(--success); margin-bottom: 15px;"></i>
+          <h2>Booking Confirmed!</h2>
+          <p style="color: var(--muted); margin-top: 8px;">Your appointment has been successfully scheduled.</p>
+          <div style="margin-top: 20px;" id="bookingIdBadge" class="select-label"></div>
+          <button id="doneBtn" class="primary-btn" style="margin-top: 25px;" type="button">DONE</button>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const services = [
+      { id: "haircut", name: "Haircut", description: "Professional cut & finish", price: 200, duration: "30 min", icon: "fa-scissors" },
+      { id: "beard", name: "Beard Trim", description: "Clean shaping & detailing", price: 150, duration: "20 min", icon: "fa-user-tie" },
+      { id: "shave", name: "Shaving", description: "Classic smooth finish", price: 120, duration: "20 min", icon: "fa-person" },
+      { id: "facial", name: "Facial", description: "Refresh, cleanse & glow", price: 300, duration: "45 min", icon: "fa-spa" },
+      { id: "spa", name: "Hair Spa", description: "Deep care & nourishment", price: 450, duration: "60 min", icon: "fa-droplet" },
+      { id: "colour", name: "Hair Colour", description: "Professional colour service", price: 900, duration: "90 min", icon: "fa-palette" }
+    ];
+
+    const timeSlots = ["10:00 AM", "11:00 AM", "12:00 PM", "02:00 PM", "03:30 PM", "05:00 PM", "06:30 PM"];
+    const booking = { service: null, date: null, time: null, name: "", phone: "", note: "" };
+
+    function $(id) { return document.getElementById(id); }
+
+    function renderServices() {
+      $("serviceGrid").innerHTML = services.map(s => `
+            <div class="service-card ${booking.service?.id === s.id ? 'selected' : ''}" onclick="selectService('${s.id}')">
+                <div>
+                    <div class="service-icon"><i class="fa-solid ${s.icon}"></i></div>
+                    <h3>${s.name}</h3>
+                    <p class="service-description">${s.description}</p>
+                </div>
+                <div class="service-bottom">
+                    <div>
+                        <div class="service-price">₹${s.price}</div>
+                        <div class="service-duration">${s.duration}</div>
+                    </div>
+                    <span class="select-label">${booking.service?.id === s.id ? '✓ Selected' : 'Select'}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function selectService(id) {
+      booking.service = services.find(s => s.id === id);
+      $("serviceError").classList.remove("show");
+      renderServices();
+
+      $("stepDate").classList.add("active-step");
+      updateProgress(2);
+      $("stepDate").scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderDates() {
+      const dates = [];
+      const today = new Date();
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        dates.push({
+          val: d.toISOString().slice(0, 10),
+          num: d.getDate(),
+          month: d.toLocaleDateString("en-US", { month: "short" }).toUpperCase(),
+          day: d.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase()
+        });
+      }
+
+      $("dateList").innerHTML = dates.map(d => `
+            <div class="date-card ${booking.date === d.val ? 'selected' : ''}" onclick="selectDate('${d.val}')">
+                <div class="date-number">${d.num}</div>
+                <div class="date-month">${d.month}</div>
+                <div class="date-day">${d.day}</div>
+            </div>
+        `).join('');
+    }
+
+    function selectDate(val) {
+      booking.date = val;
+      $("dateError").classList.remove("show");
+      renderDates();
+
+      $("stepTime").classList.add("active-step");
+      updateProgress(3);
+      $("stepTime").scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderTimes() {
+      $("timeGrid").innerHTML = timeSlots.map(t => `
+            <button class="time-btn ${booking.time === t ? 'selected' : ''}" type="button" onclick="selectTime('${t}')">${t}</button>
+        `).join('');
+    }
+
+    function selectTime(t) {
+      booking.time = t;
+      $("timeError").classList.remove("show");
+      renderTimes();
+
+      $("stepDetails").classList.add("active-step");
+      updateProgress(4);
+      $("stepDetails").scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateProgress(step) {
+      document.querySelectorAll("[data-step]").forEach(el => {
+        const num = Number(el.dataset.step);
+        el.classList.toggle("active", num === step);
+        el.classList.toggle("done", num < step);
+      });
+    }
+
+    $("reviewBtn").addEventListener("click", () => {
+      const name = $("customerName").value.trim();
+      const phone = $("customerPhone").value.replace(/\D/g, "");
+
+      if (name.length < 2 || phone.length !== 10) {
+        $("detailsError").classList.add("show");
+        return;
+      }
+
+      $("detailsError").classList.remove("show");
+      booking.name = name;
+      booking.phone = phone;
+      booking.note = $("customerNote").value.trim();
+
+      $("reviewSummary").innerHTML = `
+            <div class="summary-row"><span>Service</span><span class="summary-value">${booking.service.name} (₹${booking.service.price})</span></div>
+            <div class="summary-row"><span>Date</span><span class="summary-value">${booking.date}</span></div>
+            <div class="summary-row"><span>Time</span><span class="summary-value">${booking.time}</span></div>
+            <div class="summary-row"><span>Customer</span><span class="summary-value">${booking.name}</span></div>
+            <div class="summary-row"><span>Phone</span><span class="summary-value">${booking.phone}</span></div>
+        `;
+
+      $("state1").classList.remove("active");
+      $("state2").classList.add("active");
+    });
+
+    $("editBtn").addEventListener("click", () => {
+      $("state2").classList.remove("active");
+      $("state1").classList.add("active");
+    });
+
+    $("confirmBtn").addEventListener("click", () => {
+      $("bookingIdBadge").textContent = "Booking ID: BK-" + Math.floor(1000 + Math.random() * 9000);
+      $("state2").classList.remove("active");
+      $("state3").classList.add("active");
+    });
+
+    $("doneBtn").addEventListener("click", () => {
+      window.location.reload();
+    });
+
+    renderServices();
+    renderDates();
+    renderTimes();
+  </script>
+
+</body>
+
+</html>

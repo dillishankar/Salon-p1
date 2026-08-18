@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salon Admin Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginView" class="auth-wrapper">
+        <div class="auth-card">
+            <h2>Luxury Salon Admin</h2>
+            <p>Enter credentials to access manager panel.</p>
+            <form id="loginForm" style="margin-top:20px;">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="adminUser" class="form-control" required placeholder="admin">
+                </div>
+                <div class="form-group" style="margin-top:12px;">
+                    <label>Password</label>
+                    <input type="password" id="adminPass" class="form-control" required placeholder="••••••••">
+                </div>
+                <p id="loginError" class="error-text"></p>
+                <button type="submit" class="primary-btn" style="margin-top:20px;">LOGIN TO DASHBOARD</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN ADMIN DASHBOARD -->
+    <div id="adminDashboard" class="admin-layout" style="display: none;">
+        <aside class="sidebar">
+            <div class="brand-title">LUXURY SALON</div>
+            <nav class="nav-menu">
+                <button class="nav-item active" onclick="switchTab('dashboard')"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
+                <button class="nav-item" onclick="switchTab('today')"><i class="fa-solid fa-calendar-day"></i> Today's Bookings</button>
+                <button class="nav-item" onclick="switchTab('all')"><i class="fa-solid fa-list"></i> All Bookings</button>
+                <button class="nav-item" onclick="switchTab('calendar')"><i class="fa-solid fa-calendar-days"></i> Schedule Calendar</button>
+            </nav>
+            <button class="logout-btn" onclick="logoutAdmin()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </aside>
+
+        <main class="main-content">
+            <!-- TAB 1: DASHBOARD -->
+            <section id="tab-dashboard" class="tab-content active">
+                <h2>Dashboard Overview</h2>
+                <div class="stats-grid">
+                    <div class="stat-card"><h3>Today Total</h3><p id="statTotal">0</p></div>
+                    <div class="stat-card"><h3>Confirmed</h3><p id="statConfirmed" style="color:var(--success);">0</p></div>
+                    <div class="stat-card"><h3>Pending</h3><p id="statPending" style="color:var(--orange);">0</p></div>
+                    <div class="stat-card"><h3>Cancelled</h3><p id="statCancelled" style="color:var(--danger);">0</p></div>
+                </div>
+
+                <h3 style="margin-top: 30px;">Today's Upcoming Slots</h3>
+                <div id="upcomingList" class="booking-cards-list"></div>
+            </section>
+
+            <!-- TAB 2: TODAY'S BOOKINGS -->
+            <section id="tab-today" class="tab-content">
+                <h2>Today's Appointments</h2>
+                <div id="todayBookingsList" class="booking-cards-list"></div>
+            </section>
+
+            <!-- TAB 3: ALL BOOKINGS -->
+            <section id="tab-all" class="tab-content">
+                <h2>All Bookings</h2>
+                <div class="filter-bar">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search customer, phone, or ID..." onkeyup="filterBookings()">
+                </div>
+                <div id="allBookingsList" class="booking-cards-list" style="margin-top: 15px;"></div>
+            </section>
+
+            <!-- TAB 4: CALENDAR -->
+            <section id="tab-calendar" class="tab-content">
+                <h2>Booking Calendar</h2>
+                <div id="calendarGrid" class="calendar-grid"></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
